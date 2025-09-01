@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ventanas de código 3D</title>
+  <style>
+    :root{
+      --bg-1:#0b1220;
+      --bg-2:#0f1a33;
+      --card:#1f2b48;
+      --card-2:#1b2542;
+      --text:#d9e1ff;
+      --muted:#8ea3c9;
+      --accent-1:#ff5f57; /* rojo */
+      --accent-2:#febc2e; /* amarillo */
+      --accent-3:#28c840; /* verde */
+      --cyan:#60e1ff;
+      --violet:#a78bfa;
+      --pink:#ff9bd1;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 25% 45%, #142241 0%, transparent 60%),
+        linear-gradient(120deg, var(--bg-1), var(--bg-2) 60%, #000 100%);
+      overflow-x:hidden;
+    }
+
+    .stage{
+      position:relative;
+      height:90vh;
+      max-width:1200px;
+      margin:4rem auto;
+      perspective:1200px;
+      isolation:isolate; /* para z-index correctos */
+    }
+
+    /* Tarjeta base */
+    .card{
+      --w: 420px;
+      width:var(--w);
+      max-width:86vw;
+      border-radius:18px;
+      background:linear-gradient(180deg, var(--card), var(--card-2));
+      box-shadow:
+        0 15px 40px rgba(0,0,0,.45),
+        0 2px 0 rgba(255,255,255,.04) inset,
+        0 -1px 0 rgba(0,0,0,.4) inset;
+      position:absolute;
+      transform-style:preserve-3d;
+      padding-top:46px; /* espacio barra superior */
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter:saturate(120%);
+    }
+
+    /* Barra superior estilo macOS */
+    .card::before{
+      content:"";
+      position:absolute; inset:0 auto auto 0;
+      height:46px; width:100%;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.15));
+    }
+    .dots{
+      position:absolute; top:12px; left:14px; display:flex; gap:8px;
+    }
+    .dot{width:12px; height:12px; border-radius:999px; box-shadow:0 2px 4px rgba(0,0,0,.25) inset;}
+    .dot.red{background:var(--accent-1);} 
+    .dot.yellow{background:var(--accent-2);} 
+    .dot.green{background:var(--accent-3);} 
+
+    /* Contenido (líneas de código falsas) */
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:14px; line-height:1.6;
+      padding:16px 18px 22px;
+      color:var(--muted);
+      white-space:pre-wrap;
+    }
+    .k{color:var(--violet);} /* keyword */
+    .fn{color:var(--cyan);}   /* function */
+    .s{color:var(--pink);}    /* string */
+    .n{color:#8df3c9;}        /* number */
+    .c{color:#5f749c;}        /* comment */
+
+    /* Posiciones/3D aproximadas a la referencia */
+    .c1{ left:2%; top:8%; transform:rotateY(-16deg) rotateX(2deg) translateZ(40px);} 
+    .c2{ left:22%; top:22%; transform:rotateY(-10deg) rotateX(1deg) translateZ(60px);} 
+    .c3{ left:12%; top:38%; transform:rotateY(-18deg) translateZ(10px);}
+    .c4{ left:36%; top:8%; transform:rotateY(-8deg) translateZ(80px);} 
+    .c5{ left:46%; top:28%; transform:rotateY(-6deg) translateZ(120px);} 
+    .c6{ left:30%; top:54%; transform:rotateY(-14deg) translateZ(30px);} 
+
+    /* Animación flotante sutil */
+    @keyframes floaty{ 
+      0%{ transform:translateY(0) rotateY(var(--ry, -10deg)) translateZ(var(--z, 60px)); }
+      50%{ transform:translateY(-8px) rotateY(calc(var(--ry, -10deg) - 1deg)) translateZ(calc(var(--z, 60px) + 6px)); }
+      100%{ transform:translateY(0) rotateY(var(--ry, -10deg)) translateZ(var(--z, 60px)); }
+    }
+    .float{
+      animation: floaty 6s ease-in-out infinite;
+    }
+
+    /* Responsivo */
+    @media (max-width:860px){
+      .stage{height:110vh}
+      .card{--w: 360px}
+    }
+    @media (max-width:560px){
+      .card{--w: 300px}
+      .c1{left:4%; top:4%}
+      .c2{left:10%; top:26%}
+      .c3{left:2%; top:48%}
+      .c4{left:36%; top:6%}
+      .c5{left:46%; top:38%}
+      .c6{left:22%; top:68%}
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Tarjeta 1 -->
+    <section class="card c1 float" style="--ry:-16deg; --z:40px">
+      <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <pre class="code"><span class="c">// app.js</span>
+<span class="k">const</span> api = <span class="fn">createClient</span>({
+  baseURL: <span class="s">"/v1"</span>,
+  timeout: <span class="n">8000</span>
+})
+
+<span class="fn">boot</span>()</pre>
+    </section>
+
+    <!-- Tarjeta 2 (principal) -->
+    <section class="card c2 float" style="--ry:-10deg; --z:60px">
+      <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <pre class="code"><span class="c">/* main.c */</span>
+<span class="k">#include</span> <span class="s">&lt;stdio.h&gt;</span>
+
+<span class="k">int</span> <span class="fn">main</span>() {
+  <span class="k">int</span> a = <span class="n">42</span>;
+  <span class="fn">printf</span>(<span class="s">"Resultado: %d\n"</span>, a);
+  <span class="k">return</span> <span class="n">0</span>;
+}</pre>
+    </section>
+
+    <!-- Tarjeta 3 -->
+    <section class="card c3 float" style="--ry:-18deg; --z:10px">
+      <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <pre class="code"><span class="c"># server.py</span>
+<span class="k">def</span> <span class="fn">sumar</span>(a, b):
+  <span class="k">return</span> a + b
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+  <span class="fn">print</span>(<span class="fn">sumar</span>(<span class="n">2</span>, <span class="n">3</span>))</pre>
+    </section>
+
+    <!-- Tarjeta 4 -->
+    <section class="card c4 float" style="--ry:-8deg; --z:80px">
+      <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <pre class="code"><span class="c">// styles.css</span>
+.container { 
+  display: grid; gap: <span class="n">16px</span>;
+  place-items: center; 
+}</pre>
+    </section>
+
+    <!-- Tarjeta 5 -->
+    <section class="card c5 float" style="--ry:-6deg; --z:120px">
+      <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <pre class="code"><span class="c">// utils.ts</span>
+<span class="k">export</span> <span class="k">const</span> delay = (ms) =>
+  <span class="k">new</span> <span class="fn">Promise</span>(r => <span class="fn">setTimeout</span>(r, ms))</pre>
+    </section>
+
+    <!-- Tarjeta 6 -->
+    <section class="card c6 float" style="--ry:-14deg; --z:30px">
+      <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <pre class="code"><span class="c">// index.html</span>
+&lt;<span class="k">div</span> class=<span class="s">"app"</span>&gt;Hola Mundo&lt;/<span class="k">div</span>&gt;</pre>
+    </section>
+  </div>
+</body>
+</html>
